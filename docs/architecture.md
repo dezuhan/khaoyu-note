@@ -30,6 +30,7 @@ is a Canvas2D/WebGL layer for cards outside the viewport, not a rewrite.
 | `interact.js` | pointer, wheel and keyboard interactions; inline editing; sketch drawing |
 | `ui.js` | tool rail, top bar, breadcrumbs, zoom bar, modals, menus, toasts, shortcuts, context menu |
 | `home.js` | Home gallery: board list and New Board entry |
+| `workspace-mode.js` | local Workspace popover: lists, opens and creates local boards; no server path |
 | `file-drop.js` | native OS drag and drop: extension routing to image, audio, video or file cards, asset storage through `store_asset_from_path`, drag overlay |
 | `templates.js` | header template library: Blank, Welcome, Project plan, Kanban, Meeting notes and Moodboard starters, applied in place with undo |
 | `document-editor.js` | full page document editor: formatting toolbar with anchored insert/style menus, rich text, export |

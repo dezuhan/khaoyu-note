@@ -15,52 +15,20 @@ remaining work named in the item.
 Verification note: checkboxes were reconciled with the 0.36.0 code and test evidence on 2026-11-12.
 the release verdict lives in `CHANGELOG.md`.
 
-## Next release priorities (from Unreleased)
+0.37.2 note (2026-11-30): the header **Workspace** popover is back as a local-only board switcher
+(list, open and New Board over the local SQLite database), and `tools/test-local-only.mjs` plus a CI
+step now fail the build if the removed self-hosted service returns. Checkboxes that mention
+Workspace refer to the local switcher, not the removed server workspaces.
 
-0.36.0 shipped as a local-first build: backend UI, sync and sharing are hidden behind
-`window.KY_BACKEND_ENABLED` and the service is stopped. The next release should re-enable the backend
-in stages, in this order. The source material is the `[Unreleased]` section of
-[CHANGELOG.md](CHANGELOG.md).
+## Next release priorities
 
-### P0 — blockers before re-enabling the backend
+The optional self-hosted service was removed in 0.37.0, so the backend re-enable plan below is
+history, not planned work. The supported product is the desktop app, the local web host and the MCP
+server; the sections are kept for reference and are no longer accepted as a release goal.
 
-- [ ] **Backend feature gate and onboarding.** Re-enable Add Server, Settings > Server, Sync and Share,
-  and add a guided first-run/team connection flow. Keep Local storage as the default and never make
-  the service mandatory.
-- [ ] **Sync reliability.** Finish validation of the durable per-board/per-tab queue: hard request
-  deadlines, stale in-flight recovery, retry/backoff, sequence conflicts, idempotent replay and
-  offline reload. Add a CI test for a stalled request, not just the fake-service unit test.
-- [ ] **Sharing safety.** Re-enable the Share UI only after workspace-admin policy, link expiry,
-  passwords, revocation and the read-only viewer all pass end to end. Verify the split between the
-  board origin (`note`/`SHARE_PUBLIC_URL`) and the API origin (`app`/`PUBLIC_URL`) plus CORS.
-- [ ] **Accounts and auth.** Two-step login with TOTP/backup codes, Add Server 2FA, unique usernames,
-  invite by username/email, passkeys and session revocation. Run one live Google/GitHub OIDC sign-in
-  with real credentials and a consent-screen review.
-- [ ] **Service release gate.** Build and test the PostgreSQL + Redis stack, migrations, backup and
-  restore, public URL/CORS configuration, rate limits and CSRF. Run the full service and browser
-  suites in CI; 0.36.0's tag CI must be green before a backend release is announced.
-- [ ] **Team workspace flow.** Members, roles, invitations, ownership and workspace sharing policy
-  verified from the board UI and the service admin dashboard.
-
-### P1 — complete the collaboration release
-
-- [ ] Account Profile/Security/Login sessions in desktop Settings (currently backend-deferred).
-- [ ] Live collaboration polish: presence, remote cursors, SSE tickets, hard card locks and
-  reconnect behaviour across two instances.
-- [ ] Admin dashboard completeness: account detail, boards, sharing, activity/audit filters.
-- [ ] Share management: list/revoke/rotate links, watermark and download caps in both board and admin
-  UI; restore the temporarily disabled sharing controls.
-- [ ] Team onboarding documentation and operator runbooks for OIDC, SMTP, reverse proxy and backups.
-
-### P2 — polish after the backend beta
-
-- [ ] Full-page read-only share viewer on the public board origin, including invalid/expired and
-  password-protected states.
-- [ ] Friendly offline/connection-lost recovery and clear queue/conflict status in the sync dialog.
-- [ ] Service account profile/security endpoints and scoped app-token permissions hardened.
-- [ ] Notification/email flows and activity retention behind the team release.
-- [ ] Localisation of the service and admin pages (Milestone 11) once the backend UI is stable.
-- [ ] Packaging and signing gates (Milestone 7) for a public backend release.
+> Archived plan — do not implement. Re-enabling Add Server, Sync, Share, service accounts, the admin
+> dashboard or team workspaces contradicts the local-only product shape. `tools/test-local-only.mjs`
+> and the CI local-only step fail the build if that code returns.
 
 ### P3 — local-first UX backlog
 

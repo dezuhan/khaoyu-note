@@ -157,7 +157,7 @@ Overall: **moderate for a single-user local app, low for multi-user or self-host
 - No audit trail, crash reporting or tamper detection.
 - No external penetration test. The service threat model was removed with the service.
 
-Recommended security work before staging: set a CSP, cap upload size, validate MIME and extension, sign installers, add a signed updater, document the local threat model, and add a database backup with integrity check. The full self-hosted security plan is in `ROADMAP.md` and must be implemented before any account or sharing feature ships.
+Recommended security work before staging: set a CSP, cap upload size, validate MIME and extension, sign installers, add a signed updater, document the local threat model, and add a database backup with integrity check. The self-hosted security plan that once lived in `ROADMAP.md` is archived with the removed service; it is not a release gate for the local-only product.
 
 ## Feature suggestions
 
