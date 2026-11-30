@@ -1,0 +1,7 @@
+# actionlint does not know every GitHub-hosted runner label yet. These are official labels from
+# https://github.com/actions/runner-images#available-images, so list them here instead of disabling
+# the runner-label check for the whole workflow.
+self-hosted-runner:
+  labels:
+    - windows-11-arm
+    - macos-15-intel

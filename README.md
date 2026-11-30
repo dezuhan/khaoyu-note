@@ -18,6 +18,17 @@ Version 0.37.2 local-first builds:
   `Khaoyu.Note-0.37.2-1.x86_64.rpm`
 - macOS: `Khaoyu.Note_0.37.2_universal.dmg`
 
+The `Desktop builds` workflow (`.github/workflows/desktop-build.yml`) builds every target on a native
+runner, so x64 and arm64 are produced without cross-compilation:
+
+| Platform | x64 | arm64 |
+| --- | --- | --- |
+| Windows | NSIS `.exe` | NSIS `.exe` |
+| Linux | `.AppImage` | `.AppImage` |
+| macOS | `.dmg` | `.dmg` (plus the universal `.dmg`) |
+
+Each job also uploads `khaoyu-note-mcp-<os>-<arch>` for the local MCP server.
+
 ![Khaoyu Note board](shots/board-light.png)
 
 ## About
