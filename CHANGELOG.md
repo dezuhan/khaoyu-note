@@ -11,12 +11,29 @@ from it without copying a commit list.
 
 ## [Unreleased]
 
-## [Unreleased]
+## [0.37.2] - 2026-11-30
+
+Local-only maintenance release: the Workspace popover returns as a purely local board switcher, and
+the build gains a guard that keeps the removed self-hosted service from creeping back in.
+
+### Added
+
+- **Workspace popover** in the header lists the local boards, opens any of them and creates a new one
+  with **New Board**. Everything reads and writes the local SQLite database; there is no server,
+  account or sync path behind it.
+- `tools/test-local-only.mjs` and a CI step fail the build when service, Docker, Postgres, Redis or
+  collaboration-client code reappears in the app, the local host, the tooling or CI.
 
 ### Changed
 
+- The header button that opened the template library is now the **Workspace** switcher; the template
+  library stays reachable from the logo button and the menus.
 - The landing page uses Iconoir (MIT) as its single icon pack instead of hand-drawn inline SVGs;
   the icons are masked glyphs sized from the component font sizes.
+
+### Fixed
+
+- The duplicate `[Unreleased]` heading left by the Iconoir landing change is gone.
 
 ## [0.37.1] - 2026-11-21
 

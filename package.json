@@ -1,7 +1,7 @@
 {
   "name": "khaoyu-note-web",
   "private": true,
-  "version": "0.37.1",
+  "version": "0.37.2",
   "type": "module",
   "description": "Local web host for Khaoyu Note, backed by the same SQLite database as the desktop app",
   "license": "AGPL-3.0-only",
@@ -33,6 +33,7 @@
     "test:external-links-unit": "node --test tools/test-external-links.test.mjs",
     "test:deep-links": "node tools/test-deep-links.mjs http://127.0.0.1:1430/",
     "test:theme-css": "node tools/test-theme-css.mjs",
+    "test:local-only": "node tools/test-local-only.mjs",
     "test:web-live": "node tools/test-web-live.mjs"
   },
   "dependencies": {

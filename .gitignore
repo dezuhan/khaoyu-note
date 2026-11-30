@@ -7,6 +7,9 @@ dist/
 coverage/
 playwright-report/
 test-results/
+.pw-browsers/
+.pnpm-store/
+.pnpm-lock.yaml
 
 # Local runtime data, backend connections, databases and sessions
 .env

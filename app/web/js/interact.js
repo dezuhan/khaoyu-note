@@ -185,10 +185,58 @@ function pointerOnScrollbar(event) {
       const scrollX = /(auto|scroll)/.test(style.overflowX) && barX > 0;
       if (scrollY && event.clientX >= rect.right - barX) return true;
       if (scrollX && event.clientY >= rect.bottom - barY) return true;
+      // Overlay scrollbars (WebView2 and WebKitGTK) reserve no layout space, so offsetHeight equals
+      // clientHeight and the strips above never match. Reserve the inner edge instead, but only for
+      // an element that really scrolls on that axis: a visible-overflow card also reports
+      // scrollWidth > clientWidth for its children without owning a scrollbar.
+      if (barY === 0 && barX === 0) {
+        const overlay = 14;
+        const scrollsY = /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1;
+        const scrollsX = /(auto|scroll)/.test(style.overflowX) && el.scrollWidth > el.clientWidth + 1;
+        const nearRight = scrollsY && event.clientX >= rect.right - borderX - overlay;
+        const nearBottom = scrollsX && event.clientY >= rect.bottom - borderY - overlay;
+        if ((nearRight || nearBottom) && !pointerOnControl(event.target, el)) return true;
+      }
     }
     el = el.parentElement;
   }
   return false;
+}
+
+// A control that sits inside the scroller's edge strip owns the pointer, not the scrollbar.
+const EDGE_CONTROLS = "button, input, select, textarea, a, [role='button'], [contenteditable='true']";
+
+function pointerOnControl(target, container) {
+  let el = target;
+  while (el && el !== container) {
+    if (el.nodeType === 1 && el.matches(EDGE_CONTROLS)) return true;
+    el = el.parentElement;
+  }
+  return false;
+}
+
+// The nearest ancestor (target included) that has room left to scroll along the wheel's axis.
+// Inner scrollers such as the to-do list, the sheet or the kanban column must consume the wheel
+// before the board pans, otherwise one notch moves the board and the list never scrolls.
+function scrollableAncestor(target, deltaX, deltaY) {
+  const axis = Math.abs(deltaY) >= Math.abs(deltaX) ? "y" : "x";
+  let el = target;
+  while (el && el !== viewportEl) {
+    if (el.nodeType === 1) {
+      const style = window.getComputedStyle(el);
+      const overflow = axis === "y" ? style.overflowY : style.overflowX;
+      if (/(auto|scroll)/.test(overflow)) {
+        const size = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+        const position = axis === "y" ? el.scrollTop : el.scrollLeft;
+        const delta = axis === "y" ? deltaY : deltaX;
+        // At either end the wheel belongs to the next container, which is how nested scrollers
+        // hand off to the board instead of trapping the gesture.
+        if (size > 1 && (delta < 0 ? position > 0 : position < size - 1)) return el;
+      }
+    }
+    el = el.parentElement;
+  }
+  return null;
 }
 
 function cardOfTarget(target) {
@@ -368,6 +416,7 @@ function onPointerDown(event) {
   }
 
   if (event.button === 0) {
+    if (pointerOnScrollbar(event)) return;
     if (!event.shiftKey && !event.metaKey) setSelection([]);
     beginMarquee(event);
   }
@@ -1479,25 +1528,23 @@ let wheelZoom = null;
 
 function onWheel(event) {
   if (!state.board) return;
-  const table = event.target.closest?.(".mn-table");
-  if (
-    table &&
-    (table.scrollHeight > table.clientHeight || table.scrollWidth > table.clientWidth)
-  ) {
-    return;
-  }
-  event.preventDefault();
   if (event.ctrlKey || event.metaKey) {
+    // Ctrl/⌘ + wheel is the board zoom gesture, even over an inner scroller.
     const rect = viewportEl.getBoundingClientRect();
+    event.preventDefault();
     if (!wheelZoom) wheelZoom = { factor: 1, px: 0, py: 0 };
     wheelZoom.factor *= Math.exp(-event.deltaY * 0.0022);
     wheelZoom.px = event.clientX - rect.left;
     wheelZoom.py = event.clientY - rect.top;
-  } else {
-    if (!wheelPan) wheelPan = { dx: 0, dy: 0 };
-    wheelPan.dx -= event.deltaX;
-    wheelPan.dy -= event.deltaY;
+    if (!wheelFrame) wheelFrame = requestAnimationFrame(applyWheelView);
+    return;
   }
+  // A card content that can still scroll takes the wheel; the board only pans once it cannot.
+  if (scrollableAncestor(event.target, event.deltaX, event.deltaY)) return;
+  event.preventDefault();
+  if (!wheelPan) wheelPan = { dx: 0, dy: 0 };
+  wheelPan.dx -= event.deltaX;
+  wheelPan.dy -= event.deltaY;
   if (!wheelFrame) wheelFrame = requestAnimationFrame(applyWheelView);
 }
 

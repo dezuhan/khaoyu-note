@@ -5,18 +5,29 @@ desktop app or a local browser host, stores every board in SQLite, and works wit
 network. There is no server component: the app, the local web host and the MCP server are the whole
 product.
 
-> **0.37.1 local-first release:** the board, the local web host and the MCP server are the supported
+> **0.37.2 local-first release:** the board, the local web host and the MCP server are the supported
 > surface. Local storage supports multiple boards, with **New Board** in the Workspace popover. No
 > account, server connection, sync or share layer exists in this build.
 
 ## Downloads
 
-Version 0.37.1 local-first builds:
+Version 0.37.2 local-first builds:
 
-- Windows: `Khaoyu Note_0.37.1_x64-setup.exe` (NSIS) or `Khaoyu Note_0.37.1_x64_en-US.msi`
-- Linux: `Khaoyu.Note_0.37.1_amd64.deb`, `Khaoyu.Note_0.37.1_amd64.AppImage` or
-  `Khaoyu.Note-0.37.1-1.x86_64.rpm`
-- macOS: `Khaoyu.Note_0.37.1_universal.dmg`
+- Windows: `Khaoyu Note_0.37.2_x64-setup.exe` (NSIS) or `Khaoyu Note_0.37.2_x64_en-US.msi`
+- Linux: `Khaoyu.Note_0.37.2_amd64.deb`, `Khaoyu.Note_0.37.2_amd64.AppImage` or
+  `Khaoyu.Note-0.37.2-1.x86_64.rpm`
+- macOS: `Khaoyu.Note_0.37.2_universal.dmg`
+
+The `Desktop builds` workflow (`.github/workflows/desktop-build.yml`) builds every target on a native
+runner, so x64 and arm64 are produced without cross-compilation:
+
+| Platform | x64 | arm64 |
+| --- | --- | --- |
+| Windows | NSIS `.exe` | NSIS `.exe` |
+| Linux | `.AppImage` | `.AppImage` |
+| macOS | `.dmg` | `.dmg` (plus the universal `.dmg`) |
+
+Each job also uploads `khaoyu-note-mcp-<os>-<arch>` for the local MCP server.
 
 ![Khaoyu Note board](shots/board-light.png)
 
@@ -39,6 +50,7 @@ Local use is the only mode. Everything runs offline and no data leaves the machi
 - **Infinite canvas** — pan, zoom, dotted grid, marquee selection and keyboard-first editing.
 - **Cards for real work** — note, link, to-do, table, document, sketch, image, video and audio.
 - **Boards and columns** — nested boards with live thumbnails, columns, sections and connections.
+- **Multiple local boards** — the **Workspace** popover switches between boards and creates new ones.
 - **Local-first storage** — SQLite database and local assets; boards open offline.
 - **Desktop and browser** — the same frontend and database in Tauri or through `node server.mjs`.
 - **MCP server** — 14 board tools over stdio for local AI agents, using the same SQLite database.

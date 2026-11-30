@@ -747,6 +747,78 @@ check(
   todoTexts[0] === "Call team" && todoTexts[1] === "Buy milk",
   todoTexts.join("|")
 );
+// ---------------------------------------------------------------- scroll containers
+// A to-do list that overflows its max height must scroll on wheel instead of panning the board,
+// and the board must still pan once the list reaches its end.
+await page.evaluate((id) => {
+  return import("./js/store.js").then((store) => {
+    const card = store.state.board.cards.find((entry) => entry.id === id);
+    card.items = Array.from({ length: 30 }, (_, i) => ({
+      id: `scroll-${i}`,
+      text: `scroll item ${i}`,
+      done: false,
+    }));
+    return import("./js/interact.js").then(() => store.markDirty("board"));
+  });
+}, todoId);
+await page.waitForTimeout(700);
+const todoList = todo.locator(".mn-todo-items");
+const scrollMetrics = await todoList.evaluate((el) => ({
+  sh: el.scrollHeight,
+  ch: el.clientHeight,
+  oy: getComputedStyle(el).overflowY,
+}));
+check(
+  "To-do list overflows and can scroll",
+  scrollMetrics.sh > scrollMetrics.ch + 2 && /(auto|scroll)/.test(scrollMetrics.oy),
+  JSON.stringify(scrollMetrics)
+);
+const scrollListBox = await todoList.boundingBox();
+const viewBeforeScrollAll = await page.evaluate(() => import("./js/store.js").then((s) => ({ x: Math.round(s.state.view.x), y: Math.round(s.state.view.y) })));
+const viewBeforeScrollX = viewBeforeScrollAll.x;
+const viewBeforeScroll = viewBeforeScrollAll.y;
+await page.mouse.move(scrollListBox.x + scrollListBox.width / 2, scrollListBox.y + 20);
+for (let i = 0; i < 4; i++) {
+  await page.mouse.wheel(0, 100);
+  await page.waitForTimeout(120);
+}
+const listScrolled = await todoList.evaluate((el) => Math.round(el.scrollTop));
+const viewAfterScroll = await page.evaluate(() => import("./js/store.js").then((s) => Math.round(s.state.view.y)));
+check("Wheel scrolls an overflowing to-do list", listScrolled > 0, `scrollTop ${listScrolled}`);
+check(
+  "Wheel over a scrollable card does not pan the board",
+  viewAfterScroll === viewBeforeScroll,
+  `${viewBeforeScroll} -> ${viewAfterScroll}`
+);
+await todoList.evaluate((el) => {
+  el.scrollTop = el.scrollHeight;
+});
+await page.waitForTimeout(200);
+const viewAtEnd = await page.evaluate(() => import("./js/store.js").then((s) => Math.round(s.state.view.y)));
+await page.mouse.move(scrollListBox.x + scrollListBox.width / 2, scrollListBox.y + 20);
+for (let i = 0; i < 3; i++) {
+  await page.mouse.wheel(0, 100);
+  await page.waitForTimeout(120);
+}
+const viewAfterEnd = await page.evaluate(() => import("./js/store.js").then((s) => Math.round(s.state.view.y)));
+check(
+  "Wheel at the end of a list pans the board",
+  viewAfterEnd < viewAtEnd,
+  `${viewAtEnd} -> ${viewAfterEnd}`
+);
+// Restore the viewport so later placement checks see the board where they expect it.
+await page.evaluate(
+  (view) =>
+    import("./js/store.js").then((store) => {
+      store.state.view.x = view.x;
+      store.state.view.y = view.y;
+      store.notify("view");
+      return import("./js/render.js").then((render) => render.renderView());
+    }),
+  { x: viewBeforeScrollX, y: viewBeforeScroll }
+);
+await page.waitForTimeout(250);
+
 await todo.locator(".mn-check").last().check();
 await page.waitForTimeout(200);
 check("Todo checkbox marks done", await todo.locator(".mn-todo-item").last().evaluate((el) => el.classList.contains("is-done")));
@@ -1260,6 +1332,59 @@ check(
 );
 await page.keyboard.press("Delete");
 await page.waitForTimeout(350);
+
+// ---------------------------------------------------------------- workspace switcher
+check("Single-file header keeps the workspace menu visible", await page.locator("#template-btn").isVisible());
+check(
+  "Sync and Share stay hidden in the local-only build",
+  !(await page.locator("#sync-state").isVisible()) && !(await page.locator("#share-btn").isVisible())
+);
+const previousBoardId = await page.evaluate(async () => {
+  const store = await import("./js/store.js");
+  return store.state.board?.id || "";
+});
+const boardsBeforePopover = await page.evaluate(async () => {
+  const bridge = await import("./js/bridge.js");
+  return (await bridge.listBoards()).filter((board) => !board.parentId && !board.archivedAt && !board.trashedAt).length;
+});
+await page.locator("#template-btn").click();
+await page.waitForTimeout(400);
+const workspacePopover = page.locator(".mn-workspace-popover");
+check("Workspace popover opens from the header", await workspacePopover.isVisible());
+check(
+  "Workspace popover is local-only",
+  (await workspacePopover.locator("text=Local storage").count()) > 0 &&
+    (await workspacePopover.locator("text=Add Server").count()) === 0 &&
+    (await workspacePopover.locator("text=Create workspace").count()) === 0
+);
+const popoverRows = await workspacePopover.locator("[data-local-board]").count();
+check("Workspace popover lists local boards", popoverRows > 0, `rows: ${popoverRows}`);
+await workspacePopover.locator("[data-local-new-board]").click();
+await page.waitForTimeout(900);
+check("New Board closes the workspace popover", (await page.locator(".mn-workspace-popover").count()) === 0);
+const boardsAfterCreate = await page.evaluate(async () => {
+  const bridge = await import("./js/bridge.js");
+  return (await bridge.listBoards()).filter((board) => !board.parentId && !board.archivedAt && !board.trashedAt).length;
+});
+check(
+  "New Board creates a local board",
+  boardsAfterCreate === boardsBeforePopover + 1,
+  `${boardsBeforePopover} -> ${boardsAfterCreate}`
+);
+await page.locator("#template-btn").click();
+await page.waitForTimeout(300);
+await page.keyboard.press("Escape");
+await page.waitForTimeout(200);
+check("Escape closes the workspace popover", (await page.locator(".mn-workspace-popover").count()) === 0);
+// Return to the board the suite was working on, so later checks keep their context.
+await page.locator("#template-btn").click();
+await page.waitForTimeout(300);
+await page.locator(`.mn-workspace-popover [data-local-board="${previousBoardId}"]`).click();
+await page.waitForTimeout(800);
+check(
+  "Workspace popover switches back to the previous board",
+  (await page.locator(".mn-workspace-popover").count()) === 0
+);
 
 // ---------------------------------------------------------------- section
 await page.click('.mn-tool[data-tool="section"]');
@@ -2724,11 +2849,6 @@ const persisted = await page.evaluate(() => {
   return { boards: ids.length, total, max };
 });
 check("Board persists card edits", persisted.max >= 15, JSON.stringify(persisted));
-check("Single-file header keeps the workspace menu visible", await page.locator("#template-btn").isVisible());
-check(
-  "Sync and Share stay hidden in the local-first build",
-  !(await page.locator("#sync-state").isVisible()) && !(await page.locator("#share-btn").isVisible())
-);
 await page.locator(".mn-menubar-btn", { hasText: "Help" }).click();
 await page.waitForTimeout(200);
 const documentationItem = page.locator(".mn-menu-item", { hasText: "Documentation" });

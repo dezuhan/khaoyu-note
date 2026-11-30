@@ -1,17 +1,23 @@
 # Packaging and platform builds
 
-The `desktop-matrix.yml` workflow runs Windows, Ubuntu 22.04 and macOS 14 builds in parallel and
-uploads unsigned bundles. It is defined but has not been executed in this workspace. Each job runs
-`tools/checksums.mjs` before upload. `desktop-release.yml` additionally builds Linux RPM and Flatpak
-when a tag or manual release is created. Signing, notarisation and mobile jobs remain external.
+`.github/workflows/desktop-build.yml` is the cross-platform installer workflow. It builds Windows,
+Linux and macOS on both x64 and arm64 on native runners and uploads unsigned installers plus the
+`khaoyu-note-mcp` sidecar for each platform. `desktop-release.yml` still builds the RPM, Flatpak and
+the older single-architecture set when a tag or manual release is created. Signing, notarisation and
+mobile jobs remain external.
 
 ## Current status
 
 | Target | Artifact | Status |
 | --- | --- | --- |
-| Windows x64 | NSIS setup `.exe`, MSI, portable `KhaoyuNote.exe` | Built and tested locally |
-| Linux x64 | AppImage, `.deb`, `.rpm`, portable `.tar.gz` | AppImage/deb/tar built locally; rpm comes from CI |
-| macOS arm64 | unsigned `.dmg` | Matrix workflow defined, not yet executed |
+| Windows x64 | NSIS setup `.exe` | Workflow `desktop-build.yml` |
+| Windows arm64 | NSIS setup `.exe` | Workflow `desktop-build.yml`, native arm64 runner |
+| Linux x64 | AppImage | Workflow `desktop-build.yml` |
+| Linux arm64 | AppImage | Workflow `desktop-build.yml`, native arm64 runner |
+| macOS arm64 | unsigned `.dmg` | Workflow `desktop-build.yml` |
+| macOS x64 | unsigned `.dmg` | Workflow `desktop-build.yml`, Intel runner |
+| macOS universal | unsigned `.dmg` | Workflow `desktop-build.yml`, arm64 runner, two slices |
+| MSI, `.deb`, `.rpm`, portable `.tar.gz` | Release extras | `desktop-release.yml` |
 | Flatpak | `.flatpak` | Manifest + CI job added; not yet verified locally |
 | Android | APK/AAB | Not started, requires mobile port |
 | iOS | TestFlight | Not started, requires macOS, Xcode and Apple account |
@@ -115,14 +121,24 @@ mobile artifacts until the desktop release is stable and the touch UI is designe
 static check and all Playwright suites on Ubuntu, and `cargo fmt --check`, Clippy with `-D warnings`,
 the Rust tests and the MCP smoke suite on Windows.
 
-`.github/workflows/desktop-release.yml` runs on manual dispatch and on `v*` tags. It builds:
+`.github/workflows/desktop-build.yml` runs on a `v*` tag, on manual dispatch, and on pull requests
+that touch the app or this workflow. It builds seven jobs:
 
-- Windows x64 on `windows-latest`;
-- Linux x64 on `ubuntu-24.04`;
-- macOS universal on `macos-14`.
+| Job | Runner | Installer |
+| --- | --- | --- |
+| Windows x64 | `windows-latest` | NSIS `.exe` |
+| Windows arm64 | `windows-11-arm` | NSIS `.exe` |
+| Linux x64 | `ubuntu-24.04` | `.AppImage` |
+| Linux arm64 | `ubuntu-24.04-arm` | `.AppImage` |
+| macOS arm64 | `macos-latest` (Apple Silicon) | `.dmg` |
+| macOS x64 | `macos-15-intel` | `.dmg` |
+| macOS universal | `macos-latest` | `.dmg` (Intel + Apple Silicon) |
 
-Artifacts are uploaded for 14 days. Signing secrets are optional; without them the macOS build is unsigned,
-and Windows artifacts are unsigned unless a signing step is added.
+Every job also uploads `khaoyu-note-mcp-<os>-<arch>`. The four arm64 jobs are marked
+`continue-on-error`, so an unavailable arm64 runner does not block the x64 installers; remove that
+flag once all four have produced an artifact. Artifacts are uploaded for 14 days, and a tag attaches
+them plus `SHA256SUMS.txt` to the GitHub release. Signing secrets are optional; without them the macOS
+build is unsigned and Windows artifacts are unsigned until a signing step is added.
 
 ## Release gates
 
