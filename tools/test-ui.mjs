@@ -747,6 +747,78 @@ check(
   todoTexts[0] === "Call team" && todoTexts[1] === "Buy milk",
   todoTexts.join("|")
 );
+// ---------------------------------------------------------------- scroll containers
+// A to-do list that overflows its max height must scroll on wheel instead of panning the board,
+// and the board must still pan once the list reaches its end.
+await page.evaluate((id) => {
+  return import("./js/store.js").then((store) => {
+    const card = store.state.board.cards.find((entry) => entry.id === id);
+    card.items = Array.from({ length: 30 }, (_, i) => ({
+      id: `scroll-${i}`,
+      text: `scroll item ${i}`,
+      done: false,
+    }));
+    return import("./js/interact.js").then(() => store.markDirty("board"));
+  });
+}, todoId);
+await page.waitForTimeout(700);
+const todoList = todo.locator(".mn-todo-items");
+const scrollMetrics = await todoList.evaluate((el) => ({
+  sh: el.scrollHeight,
+  ch: el.clientHeight,
+  oy: getComputedStyle(el).overflowY,
+}));
+check(
+  "To-do list overflows and can scroll",
+  scrollMetrics.sh > scrollMetrics.ch + 2 && /(auto|scroll)/.test(scrollMetrics.oy),
+  JSON.stringify(scrollMetrics)
+);
+const scrollListBox = await todoList.boundingBox();
+const viewBeforeScrollAll = await page.evaluate(() => import("./js/store.js").then((s) => ({ x: Math.round(s.state.view.x), y: Math.round(s.state.view.y) })));
+const viewBeforeScrollX = viewBeforeScrollAll.x;
+const viewBeforeScroll = viewBeforeScrollAll.y;
+await page.mouse.move(scrollListBox.x + scrollListBox.width / 2, scrollListBox.y + 20);
+for (let i = 0; i < 4; i++) {
+  await page.mouse.wheel(0, 100);
+  await page.waitForTimeout(120);
+}
+const listScrolled = await todoList.evaluate((el) => Math.round(el.scrollTop));
+const viewAfterScroll = await page.evaluate(() => import("./js/store.js").then((s) => Math.round(s.state.view.y)));
+check("Wheel scrolls an overflowing to-do list", listScrolled > 0, `scrollTop ${listScrolled}`);
+check(
+  "Wheel over a scrollable card does not pan the board",
+  viewAfterScroll === viewBeforeScroll,
+  `${viewBeforeScroll} -> ${viewAfterScroll}`
+);
+await todoList.evaluate((el) => {
+  el.scrollTop = el.scrollHeight;
+});
+await page.waitForTimeout(200);
+const viewAtEnd = await page.evaluate(() => import("./js/store.js").then((s) => Math.round(s.state.view.y)));
+await page.mouse.move(scrollListBox.x + scrollListBox.width / 2, scrollListBox.y + 20);
+for (let i = 0; i < 3; i++) {
+  await page.mouse.wheel(0, 100);
+  await page.waitForTimeout(120);
+}
+const viewAfterEnd = await page.evaluate(() => import("./js/store.js").then((s) => Math.round(s.state.view.y)));
+check(
+  "Wheel at the end of a list pans the board",
+  viewAfterEnd < viewAtEnd,
+  `${viewAtEnd} -> ${viewAfterEnd}`
+);
+// Restore the viewport so later placement checks see the board where they expect it.
+await page.evaluate(
+  (view) =>
+    import("./js/store.js").then((store) => {
+      store.state.view.x = view.x;
+      store.state.view.y = view.y;
+      store.notify("view");
+      return import("./js/render.js").then((render) => render.renderView());
+    }),
+  { x: viewBeforeScrollX, y: viewBeforeScroll }
+);
+await page.waitForTimeout(250);
+
 await todo.locator(".mn-check").last().check();
 await page.waitForTimeout(200);
 check("Todo checkbox marks done", await todo.locator(".mn-todo-item").last().evaluate((el) => el.classList.contains("is-done")));
