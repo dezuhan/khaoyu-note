@@ -63,6 +63,7 @@ import { initContextToolbar } from "./context-toolbar.js";
 import { initFileDrop } from "./file-drop.js";
 import { initNotifications } from "./notifications.js";
 import { createTemplateFromSelection, openTemplateLibrary } from "./templates.js";
+import { openWorkspacePopover } from "./workspace-mode.js";
 import { icon } from "./icons.js";
 import { CARD_ASPECTS, columnChildren, createCard, getCard, layoutColumns, TYPE_LABELS } from "./model.js";
 import { cardElement, renderView } from "./render.js";
@@ -1162,7 +1163,7 @@ function openLanguagePopover(button) {
 function refreshTopbarLanguage() {
   if (refs.templateBtn) {
     const label = refs.templateBtn.querySelector("span");
-    if (label) label.textContent = t("menu.templates");
+    if (label) label.textContent = "Workspace";
   }
   if (refs.commandSearchBtn) {
     const label = refs.commandSearchBtn.querySelector("span");
@@ -1185,9 +1186,9 @@ function wireTopbar() {
   el.themeBtn.innerHTML = icon("sun", 16);
   if (el.languageBtn) el.languageBtn.innerHTML = icon("globe", 16);
   if (el.templateBtn) {
-    el.templateBtn.innerHTML = `${icon("grid", 14)}<span>${t("menu.templates")}</span>`;
-    el.templateBtn.title = t("menu.templates");
-    el.templateBtn.addEventListener("click", () => openTemplateLibrary());
+    el.templateBtn.innerHTML = `${icon("grid", 14)}<span>Workspace</span>`;
+    el.templateBtn.title = "Workspace and local boards";
+    el.templateBtn.addEventListener("click", () => openWorkspacePopover(el.templateBtn));
   }
   el.commentCount.innerHTML = `${icon("comment", 14)}<span>0</span>`;
   el.homeBtn.addEventListener("click", () => openTemplateLibrary());

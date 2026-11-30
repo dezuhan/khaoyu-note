@@ -1261,6 +1261,59 @@ check(
 await page.keyboard.press("Delete");
 await page.waitForTimeout(350);
 
+// ---------------------------------------------------------------- workspace switcher
+check("Single-file header keeps the workspace menu visible", await page.locator("#template-btn").isVisible());
+check(
+  "Sync and Share stay hidden in the local-only build",
+  !(await page.locator("#sync-state").isVisible()) && !(await page.locator("#share-btn").isVisible())
+);
+const previousBoardId = await page.evaluate(async () => {
+  const store = await import("./js/store.js");
+  return store.state.board?.id || "";
+});
+const boardsBeforePopover = await page.evaluate(async () => {
+  const bridge = await import("./js/bridge.js");
+  return (await bridge.listBoards()).filter((board) => !board.parentId && !board.archivedAt && !board.trashedAt).length;
+});
+await page.locator("#template-btn").click();
+await page.waitForTimeout(400);
+const workspacePopover = page.locator(".mn-workspace-popover");
+check("Workspace popover opens from the header", await workspacePopover.isVisible());
+check(
+  "Workspace popover is local-only",
+  (await workspacePopover.locator("text=Local storage").count()) > 0 &&
+    (await workspacePopover.locator("text=Add Server").count()) === 0 &&
+    (await workspacePopover.locator("text=Create workspace").count()) === 0
+);
+const popoverRows = await workspacePopover.locator("[data-local-board]").count();
+check("Workspace popover lists local boards", popoverRows > 0, `rows: ${popoverRows}`);
+await workspacePopover.locator("[data-local-new-board]").click();
+await page.waitForTimeout(900);
+check("New Board closes the workspace popover", (await page.locator(".mn-workspace-popover").count()) === 0);
+const boardsAfterCreate = await page.evaluate(async () => {
+  const bridge = await import("./js/bridge.js");
+  return (await bridge.listBoards()).filter((board) => !board.parentId && !board.archivedAt && !board.trashedAt).length;
+});
+check(
+  "New Board creates a local board",
+  boardsAfterCreate === boardsBeforePopover + 1,
+  `${boardsBeforePopover} -> ${boardsAfterCreate}`
+);
+await page.locator("#template-btn").click();
+await page.waitForTimeout(300);
+await page.keyboard.press("Escape");
+await page.waitForTimeout(200);
+check("Escape closes the workspace popover", (await page.locator(".mn-workspace-popover").count()) === 0);
+// Return to the board the suite was working on, so later checks keep their context.
+await page.locator("#template-btn").click();
+await page.waitForTimeout(300);
+await page.locator(`.mn-workspace-popover [data-local-board="${previousBoardId}"]`).click();
+await page.waitForTimeout(800);
+check(
+  "Workspace popover switches back to the previous board",
+  (await page.locator(".mn-workspace-popover").count()) === 0
+);
+
 // ---------------------------------------------------------------- section
 await page.click('.mn-tool[data-tool="section"]');
 await page.waitForTimeout(450);
@@ -2724,11 +2777,6 @@ const persisted = await page.evaluate(() => {
   return { boards: ids.length, total, max };
 });
 check("Board persists card edits", persisted.max >= 15, JSON.stringify(persisted));
-check("Single-file header keeps the workspace menu visible", await page.locator("#template-btn").isVisible());
-check(
-  "Sync and Share stay hidden in the local-first build",
-  !(await page.locator("#sync-state").isVisible()) && !(await page.locator("#share-btn").isVisible())
-);
 await page.locator(".mn-menubar-btn", { hasText: "Help" }).click();
 await page.waitForTimeout(200);
 const documentationItem = page.locator(".mn-menu-item", { hasText: "Documentation" });

@@ -39,6 +39,9 @@ jobs:
       - name: Static module check
         run: node --experimental-vm-modules scripts/check-web.cjs
 
+      - name: Local-only guard
+        run: node tools/test-local-only.mjs
+
       - name: Theme copies in sync
         run: npm run theme:check
 
