@@ -37,6 +37,6 @@
     "test:web-live": "node tools/test-web-live.mjs"
   },
   "dependencies": {
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   }
 }
