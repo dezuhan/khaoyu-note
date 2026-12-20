@@ -94,7 +94,7 @@ export function AccountPage() {
   if (!user) return null;
   const sections = SECTIONS.filter((s) => !(s.memberOnly && user.role === "guest") && (s.id !== "services" || !!services.data?.length));
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto px-8 py-8 sm:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t("account.title")}</h1>
         {/* Also reachable from here, should the sidebar's footer be out of reach. */}

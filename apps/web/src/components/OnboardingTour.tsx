@@ -638,7 +638,6 @@ function TourDialog({ demoPageId, onClose }: { demoPageId: string | null; onClos
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-2">
           <p className="mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wide text-neutral-500 uppercase">
-            <step.icon size={14} aria-hidden />
             {t("tour.progress", { step: index + 1, count: list.length })}
           </p>
           <h2 className="text-xl font-semibold">{t(step.title)}</h2>

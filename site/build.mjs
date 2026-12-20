@@ -301,7 +301,7 @@ ${head({ title: `${rendered.title} · Nootion docs`, description: page.descripti
 <a class="skip-link" href="#content">Skip to the content</a>
 ${header(prefix, "docs")}
 <div class="container docs-layout">
-  <aside class="doc-sidebar" aria-label="Documentation">
+  <aside class="doc-sidebar" aria-label="Documentation" style="padding-right: 20px;">
     <button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="doc-nav">${icon("list")}<span>Menu</span></button>
     <div class="doc-nav" id="doc-nav">
       <div class="doc-search">

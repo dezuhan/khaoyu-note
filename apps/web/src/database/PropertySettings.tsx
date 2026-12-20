@@ -152,7 +152,7 @@ function RelationSetup({ data, onCreate }: { data: DatabaseData; onCreate: (data
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t("relation.search")}
-        className="mb-1 w-full rounded border border-neutral-200 bg-transparent px-2 py-1.5 outline-none focus:border-neutral-400 dark:border-neutral-700"
+        className="mb-1 w-full rounded-md border border-neutral-200 bg-transparent px-2 py-1.5 outline-none focus:border-neutral-400 dark:border-neutral-700"
       />
       <div className="max-h-64 overflow-y-auto">
         {databases.map((d) => (

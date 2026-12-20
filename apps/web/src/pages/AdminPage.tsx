@@ -91,7 +91,7 @@ export function AdminPage() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
   });
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto px-8 py-8 sm:px-8">
       <h1 className="mb-6 text-2xl font-bold">{t("admin.title")}</h1>
       <UpdateBanner />
       <SetupAssistantCard />

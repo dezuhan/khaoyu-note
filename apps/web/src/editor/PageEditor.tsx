@@ -315,27 +315,7 @@ function CollabEditor({
 
   return (
     <div>
-      <div className="mb-2 flex h-6 items-center justify-end gap-2 text-xs text-neutral-400">
-        {peers.map((p) => (
-          <span
-            key={p.clientId}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold text-white"
-            style={{ background: p.color }}
-            title={t("editor.presence", { name: p.name })}
-          >
-            {p.name.slice(0, 1).toUpperCase()}
-          </span>
-        ))}
-        {!connected ? (
-          <span className="text-amber-600" title={hasLocal || synced ? t("editor.offlineHelp") : undefined}>
-            {hasLocal || synced ? t("editor.offline") : t("editor.offlineNotSaved")}
-          </span>
-        ) : !synced ? (
-          <span>{t("common.loading")}</span>
-        ) : slowSave ? (
-          <span>{t("editor.saving")}</span>
-        ) : null}
-      </div>
+      
       {/* On touch screens, formatting is in the bar above the keyboard, away from the system's selection menu. */}
       {editor && canEdit && !touch && (
         <FormatMenu editor={editor} pageId={page.id} onComment={comments?.canComment ? () => startComment(editor, comments) : undefined} />

@@ -65,7 +65,7 @@ export function OptionPicker({
           setQuery("");
         }}
         placeholder={multi ? t("option.searchMany") : t("option.searchOne")}
-        className="mb-1 w-full rounded border border-neutral-200 bg-transparent px-2 py-1.5 outline-none focus:border-neutral-400 dark:border-neutral-700"
+        className="mb-1 w-full rounded-md border border-neutral-200 bg-transparent px-2 py-1.5 outline-none focus:border-neutral-400 dark:border-neutral-700"
       />
       <div className="max-h-64 overflow-y-auto">
         {(status ? STATUS_GROUPS.map((g) => ({ g, list: filtered.filter((o) => statusGroupOf(o) === g) })) : [{ g: null, list: filtered }]).map(
@@ -77,7 +77,7 @@ export function OptionPicker({
                   <button
                     key={o.id}
                     onClick={() => toggle(o.id)}
-                    className="flex w-full items-center justify-between gap-2 rounded px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    className="flex w-full items-center justify-between gap-2 rounded px-1 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                   >
                     <OptionChip option={o} status={status} />
                     {selected.includes(o.id) && <Check size={14} />}

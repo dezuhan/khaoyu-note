@@ -513,7 +513,7 @@ export function TableView({
         </div>
       )}
       {/* The rows' + and ⋮⋮ buttons sit in the margin on the left, as in Notion. */}
-      <div className={`thin-scroll overflow-x-auto ${actions ? "-ml-12 pl-12" : ""} ${compact ? "" : "pb-2"}`}>
+      <div className={`thin-scroll overflow-x-auto ${actions ? "" : ""} ${compact ? "" : "pb-2"}`}>
         <div role="grid" aria-label={data.title || t("common.database")} className="inline-block min-w-full align-top">
           {/* Header */}
           <div role="row" className="flex border-b border-neutral-200 text-neutral-500 dark:border-neutral-800">

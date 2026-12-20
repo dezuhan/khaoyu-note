@@ -66,7 +66,7 @@ export function RecentPagesView({ extension }: NodeViewProps) {
   return (
     <Widget name="recent" icon={<Clock size={14} />} title={t("widget.recent")}>
       {recent.data && !recent.data.length && <p className={empty}>{t("widget.recentEmpty")}</p>}
-      <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+      <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2" style={{  overflowX: "scroll", overflowY: "auto"  }}>
         {recent.data?.map((p) => (
           <Link
             key={p.id}

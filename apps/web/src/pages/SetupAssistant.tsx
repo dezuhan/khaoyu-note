@@ -47,7 +47,7 @@ interface Step {
 
 /** A framed part of a step, around a section of Administration. */
 function Panel({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/40">{children}</div>;
+  return <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/40">{children}</div>;
 }
 
 /** A line of the server's state: a check when it's fine, an amber dot when something is worth knowing. */
@@ -274,7 +274,6 @@ export function SetupAssistantPage() {
     <div ref={top} className="min-h-full bg-neutral-50 dark:bg-neutral-950" data-setup-assistant={step.id}>
       <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-8">
-          <Wand2 size={18} className="shrink-0 text-violet-600 dark:text-violet-400" aria-hidden />
           <span className="min-w-0 flex-1 truncate font-semibold">{t("setupWizard.title")}</span>
           <Button variant="ghost" onClick={() => void finish("/admin")} data-setup-skip-all>
             {t("setupWizard.later")}
@@ -297,9 +296,9 @@ export function SetupAssistantPage() {
                     type="button"
                     onClick={() => go(i)}
                     aria-current={i === index ? "step" : undefined}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-sm ${
+                    className={`flex w-full items-center gap-2.5 border border-neutral-200  rounded-md px-3 py-1.5 text-left text-sm ${
                       i === index
-                        ? "bg-white font-medium text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-neutral-100"
+                        ? "bg-white font-medium text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
                         : "text-neutral-500 hover:bg-white/60 hover:text-neutral-800 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
                     }`}
                   >
@@ -320,7 +319,6 @@ export function SetupAssistantPage() {
 
         <main className="min-w-0">
           <p className="mb-1 flex items-center gap-1.5 text-xs font-medium tracking-wide text-neutral-500 uppercase">
-            <step.icon size={14} aria-hidden />
             {t("setupWizard.progress", { step: index + 1, count: steps.length })}
           </p>
           <h1 className="text-2xl font-bold">{t(step.title)}</h1>

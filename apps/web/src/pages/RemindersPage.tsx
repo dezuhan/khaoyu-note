@@ -89,7 +89,7 @@ export function RemindersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto px-8 py-8 sm:px-8">
       <h1 className="mb-4 text-2xl font-bold">{t("reminders.title")}</h1>
       <PushSwitch />
       <CommentNotifications />

@@ -304,7 +304,7 @@ body {
   @apply flex items-start gap-2;
 }
 .nootion-content ul[data-type="taskList"] li > label {
-  @apply mt-[3px] flex select-none;
+  @apply mt-[7px] flex select-none;
 }
 .nootion-content ul[data-type="taskList"] li > div {
   @apply flex-1;
